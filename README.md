@@ -118,7 +118,7 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 - [ ] Token CSRF em todos os formulários que alteram dados
 - [ ] Escape da saída HTML com `htmlspecialchars()`
 - [ ] Limitação de tentativas de login e pedidos de código por email e por IP, registadas na base de dados
-- [ ] Credenciais de base de dados e SMTP fora do repositório; apenas `config.example.php` sem segredos será versionado
+- [ ] Credenciais reais da base de dados e SMTP não devem ser publicadas no repositório
 
 ### 5.6 Funcionalidades adicionais (opcionais)
 
@@ -144,8 +144,9 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 
 | Tecnologia | Finalidade |
 |------------|------------|
-| PHP puro | Validação básica dos formulários; a autenticação ainda será implementada |
-| PDO e MySQL/MariaDB | Planeados para a futura ligação à base de dados |
+| PHP puro | Páginas e validação básica dos formulários |
+| PDO | Ligação e valores de exemplo no mesmo ficheiro, `includes/db.php`; as páginas ainda não usam essa ligação |
+| MySQL/MariaDB | Esquema inicial definido em `sql/schema.sql`; a ligação precisa dos dados da base de dados |
 | PHPMailer ou `mail()` | Envio de email a decidir quando essa funcionalidade for desenvolvida |
 
 ### 6.3 Base de dados
@@ -167,7 +168,7 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 ---
 
 ## 7. Estrutura do projeto
-Por agora, existem quatro páginas em PHP com a estrutura HTML, CSS e validação básica dos formulários. Ainda não há autenticação, ligação à base de dados nem envio de emails.
+Por agora, existem quatro páginas em PHP com estrutura HTML e validação básica. A ligação PDO e o esquema SQL estão preparados, mas ainda não estão ligados às páginas.
 
 ```text
 .
@@ -186,14 +187,15 @@ Por agora, existem quatro páginas em PHP com a estrutura HTML, CSS e validaçã
 │       ├── recuperar.php
 │       └── registo.php
 ├── auth/
-├── config/
 ├── docs/
 │   └── img/
 ├── groups/
 ├── includes/
+│   └── db.php
 ├── notifications/
 ├── settings/
 ├── sql/
+│   └── schema.sql
 └── tasks/
 ```
 
@@ -205,22 +207,50 @@ Por agora, existem quatro páginas em PHP com a estrutura HTML, CSS e validaçã
 | `assets/css/` | Guardar os estilos comuns e um ficheiro CSS específico para cada página. |
 | `assets/html/` | Guardar as páginas PHP com o HTML e a validação básica de login, registo, recuperação e confirmação. |
 | `auth/` | Reservar para a lógica de autenticação que será desenvolvida mais tarde. |
-| `config/` | Reservar para a configuração futura; não contém credenciais nem código de aplicação por agora. |
 | `docs/img/` | Guardar capturas de ecrã incluídas na documentação do README. |
 | `groups/` | Organizar as páginas e operações de grupos, membros e convites. |
-| `includes/` | Reservar para componentes PHP partilhados a desenvolver mais tarde. |
+| `includes/` | Guardar `db.php`, que contém os valores de ligação e devolve uma ligação PDO MySQL. |
 | `notifications/` | Organizar as funcionalidades e preferências de notificações. |
 | `settings/` | Organizar as páginas de definições e preferências da conta. |
-| `sql/` | Reservar para os scripts da base de dados, ainda não criados. |
+| `sql/` | Guardar `schema.sql`, que cria as tabelas iniciais da aplicação. |
 | `tasks/` | Organizar as páginas e operações de criação, edição, visualização e conclusão de tarefas. |
 
-Os formulários validam alguns campos com PHP, mas ainda não guardam dados, iniciam sessão nem enviam emails. Não é utilizado JavaScript.
+Os formulários ainda não guardam dados, iniciam sessão nem enviam emails. Para configurar o PDO, preenche os valores de exemplo no início de `includes/db.php`. Não coloques credenciais reais num ficheiro versionado ou publicado. Não é utilizado JavaScript.
 
 ---
 
 ## 8. Base de dados
 
-Ainda não existe uma base de dados nem scripts SQL. O modelo e as tabelas serão definidos quando a implementação com MySQL/MariaDB começar.
+O esquema inicial está em `sql/schema.sql`. Cria primeiro uma base de dados MySQL/MariaDB vazia e importa esse ficheiro. Depois preenche os valores de ligação no início de `includes/db.php`. Ainda não existe uma ligação testada e as páginas de autenticação não usam PDO.
+
+### 8.1 Tabelas essenciais do esquema inicial
+
+| Tabela | Dados principais | Finalidade |
+|---|---|---|
+| `users` | `id`, `first_name`, `last_name`, `email`, `password_hash` | Guardar utilizadores. O email é único e a palavra-passe será guardada como hash. |
+| `task_groups` | `id`, `name`, `owner_user_id` | Guardar grupos e identificar o dono de cada grupo. |
+| `group_members` | `group_id`, `user_id` | Associar utilizadores aos grupos de que são membros. |
+| `tasks` | `id`, `group_id`, `title`, `description`, `status`, `due_at`, `created_by_user_id`, `responsible_user_id` | Guardar tarefas, o grupo, o estado, o prazo, quem criou e quem é responsável. |
+
+As tabelas de convites, tokens de email e limite de tentativas ficam para quando essas funcionalidades forem desenvolvidas.
+
+### 8.2 Relações entre tabelas
+
+- Um utilizador pode ser dono de vários grupos e também pode ser membro de outros.
+- `group_members` associa os membros que não são donos aos grupos; `task_groups.owner_user_id` identifica o dono.
+- Um grupo tem várias tarefas.
+- Cada tarefa pertence a um grupo, tem um utilizador que a criou e pode ter um utilizador responsável.
+- Cada grupo tem exatamente um dono, guardado em `task_groups.owner_user_id`. Os membros adicionais ficam em `group_members`.
+
+### 8.3 Ordem de implementação
+
+1. Criar uma base de dados vazia e importar `sql/schema.sql`.
+2. Preencher os dados da base de dados em `includes/db.php` e testar a ligação PDO.
+3. Fazer o registo guardar a palavra-passe com `password_hash()`; assim existe uma conta para testar.
+4. Ligar o login: procurar pelo email com uma consulta preparada e verificar o hash com `password_verify()`.
+5. Criar grupos com `owner_user_id`, adicionar membros e criar tarefas. Em cada pedido, o PHP confirma que a pessoa pertence ao grupo antes de permitir consultar ou alterar os seus dados.
+
+O esquema SQL já foi criado, mas ainda não foi executado numa base de dados real. `includes/db.php` contém apenas valores de exemplo; não publiques credenciais reais no repositório.
 
 ---
 
@@ -231,12 +261,17 @@ Esta secção descreve o fluxo previsto para orientar o desenvolvimento. As pág
 ### 9.1 Registo, confirmação e login
 
 1. A pessoa preenche o formulário de registo com nome, email e palavra-passe.
-2. O servidor valida os dados e guarda a palavra-passe usando `password_hash()`. A conta fica por confirmar.
+2. O servidor valida os campos e guarda apenas o hash da palavra-passe, criado com `password_hash()`. A conta fica por confirmar.
 3. É enviado um email com um link de confirmação. O token do link é de uso único e tem validade limitada.
 4. Ao abrir um link válido, o servidor confirma a conta e invalida o token.
-5. No login, o servidor procura a conta e valida a palavra-passe com `password_verify()`. Só uma conta confirmada pode iniciar sessão.
-6. Depois do login, o servidor chama `session_regenerate_id(true)` e encaminha a pessoa para o painel.
-7. O logout destrói a sessão.
+5. No login, o browser envia o email e a palavra-passe ao servidor através de `POST` (por HTTPS).
+6. O PHP verifica que os campos foram preenchidos e que o email tem um formato válido. Depois procura o utilizador pelo email com uma consulta PDO preparada.
+7. A base de dados devolve o hash guardado, não a palavra-passe original. O PHP compara a palavra-passe enviada com esse hash usando `password_verify()`; não compara duas palavras-passe em texto simples.
+8. O servidor também confirma que a conta já verificou o email. Se o utilizador não existir, a palavra-passe não corresponder ou o email não estiver confirmado, mostra uma mensagem genérica e não inicia sessão.
+9. Se tudo estiver correto, o servidor chama `session_regenerate_id(true)`, guarda o ID do utilizador na sessão e redireciona para uma página protegida. As páginas protegidas verificam essa sessão em cada pedido.
+10. O logout destrói a sessão.
+
+`htmlspecialchars()` serve para escapar valores quando são apresentados dentro do HTML, por exemplo ao voltar a preencher o campo do email. Não valida credenciais nem deve ser aplicado à palavra-passe antes de a verificar.
 
 Se a pessoa não se lembrar da palavra-passe, pede um link de recuperação por email. O token é de uso único e expira em, no máximo, 30 minutos. Ao definir uma nova palavra-passe, o servidor guarda o novo hash e invalida o token.
 
@@ -310,7 +345,7 @@ flowchart TD
 | Pedido | Dados enviados | Processamento e resposta |
 |---|---|---|
 | `GET /auth/login.php` | — | Mostra o formulário de login (`200 OK`). |
-| `POST /auth/login.php` | Email, palavra-passe e token CSRF | Verifica conta confirmada e palavra-passe. Se válido, regenera o ID da sessão e redireciona (`303`) para o painel; caso contrário, mostra uma mensagem de erro genérica. |
+| `POST /auth/login.php` | Email, palavra-passe e token CSRF | Valida os campos e procura a conta por email com PDO preparado. Usa `password_verify()` para comparar a palavra-passe recebida com o hash guardado. Se a conta existir, a palavra-passe corresponder e o email estiver confirmado, regenera o ID da sessão e redireciona (`303`) para o painel; caso contrário, mostra uma mensagem genérica. |
 | `POST /auth/logout.php` | Token CSRF | Destrói a sessão e redireciona (`303`) para o login ou página inicial. |
 | `POST /auth/recuperar.php` | Email e token CSRF | Solicita a recuperação e envia o link quando a conta existe. A resposta não deve revelar se um email está registado. |
 | `POST /auth/nova-palavra-passe.php` | Token, nova palavra-passe e token CSRF | Valida token de uso único com validade máxima de 30 minutos, guarda o novo hash e invalida o token. |
