@@ -137,17 +137,16 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 
 | Tecnologia | Finalidade |
 |------------|------------|
-| HTML5 | Estrutura das páginas |
+| HTML5 dentro de ficheiros PHP | Estrutura das páginas e formulários |
 | CSS3 | Estilização da aplicação |
-| JavaScript | Interatividade da aplicação |
 
 ### 6.2 Backend
 
 | Tecnologia | Finalidade |
 |------------|------------|
-| PHP sem frameworks | Processamento e lógica da aplicação |
-| PDO | Comunicação com a base de dados através de consultas preparadas |
-| PHPMailer (previsto; confirmar quando instalado) | Envio de email por SMTP; a biblioteca e a versão usadas serão indicadas quando escolhidas |
+| PHP puro | Validação básica dos formulários; a autenticação ainda será implementada |
+| PDO e MySQL/MariaDB | Planeados para a futura ligação à base de dados |
+| PHPMailer ou `mail()` | Envio de email a decidir quando essa funcionalidade for desenvolvida |
 
 ### 6.3 Base de dados
 
@@ -168,7 +167,7 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 ---
 
 ## 7. Estrutura do projeto
-Estrutura inicial de pastas. Os ficheiros das páginas serão adicionados à medida que cada funcionalidade for implementada.
+Por agora, existem quatro páginas em PHP com a estrutura HTML, CSS e validação básica dos formulários. Ainda não há autenticação, ligação à base de dados nem envio de emails.
 
 ```text
 .
@@ -176,8 +175,16 @@ Estrutura inicial de pastas. Os ficheiros das páginas serão adicionados à med
 │   └── workflows/
 ├── assets/
 │   ├── css/
-│   ├── img/
-│   └── js/
+│   │   ├── auth-base.css
+│   │   ├── confirmar.css
+│   │   ├── login.css
+│   │   ├── recuperar.css
+│   │   └── registo.css
+│   └── html/
+│       ├── confirmar.php
+│       ├── login.php
+│       ├── recuperar.php
+│       └── registo.php
 ├── auth/
 ├── config/
 ├── docs/
@@ -195,48 +202,31 @@ Estrutura inicial de pastas. Os ficheiros das páginas serão adicionados à med
 | Pasta | Finalidade |
 |-------|------------|
 | `.github/workflows/` | Guardar o workflow do GitHub Actions que publica a aplicação na Hostinger. |
-| `assets/css/` | Guardar os ficheiros CSS para o aspeto visual das páginas. |
-| `assets/img/` | Guardar imagens utilizadas na aplicação, como logótipos e ícones. |
-| `assets/js/` | Guardar código JavaScript para interações no browser. |
-| `auth/` | Organizar páginas e operações de registo, login, confirmação de email e recuperação de palavra-passe. |
-| `config/` | Guardar a configuração da aplicação, mantendo credenciais reais fora do repositório. |
+| `assets/css/` | Guardar os estilos comuns e um ficheiro CSS específico para cada página. |
+| `assets/html/` | Guardar as páginas PHP com o HTML e a validação básica de login, registo, recuperação e confirmação. |
+| `auth/` | Reservar para a lógica de autenticação que será desenvolvida mais tarde. |
+| `config/` | Reservar para a configuração futura; não contém credenciais nem código de aplicação por agora. |
 | `docs/img/` | Guardar capturas de ecrã incluídas na documentação do README. |
 | `groups/` | Organizar as páginas e operações de grupos, membros e convites. |
-| `includes/` | Guardar componentes PHP partilhados, como ligação à base de dados, sessão e funções auxiliares. |
+| `includes/` | Reservar para componentes PHP partilhados a desenvolver mais tarde. |
 | `notifications/` | Organizar as funcionalidades e preferências de notificações. |
 | `settings/` | Organizar as páginas de definições e preferências da conta. |
-| `sql/` | Guardar scripts SQL para criar e atualizar a base de dados. |
+| `sql/` | Reservar para os scripts da base de dados, ainda não criados. |
 | `tasks/` | Organizar as páginas e operações de criação, edição, visualização e conclusão de tarefas. |
 
-As pastas estão vazias por enquanto. Os ficheiros serão adicionados à medida que cada funcionalidade for implementada.
+Os formulários validam alguns campos com PHP, mas ainda não guardam dados, iniciam sessão nem enviam emails. Não é utilizado JavaScript.
 
 ---
 
 ## 8. Base de dados
 
-### 8.2 Descrição das tabelas
-
-| Tabela | Descrição |
-|--------|-----------|
-| [Nome da tabela] | [Finalidade] |
-| [Nome da tabela] | [Finalidade] |
-| [Nome da tabela] | [Finalidade] |
-
-### 8.3 Relações entre tabelas
-
-[Explicar as principais relações entre as tabelas.]
-
-### 8.4 Script SQL
-
-O script de criação da base de dados encontra-se em:
-
-`sql/database.sql`
+Ainda não existe uma base de dados nem scripts SQL. O modelo e as tabelas serão definidos quando a implementação com MySQL/MariaDB começar.
 
 ---
 
 ## 9. Aspetos técnicos
 
-Esta secção descreve o funcionamento previsto segundo os requisitos do projeto. Como a aplicação ainda não tem código, os fluxos abaixo são uma especificação para orientar a implementação, não uma afirmação de que estas funcionalidades já estão disponíveis.
+Esta secção descreve o fluxo previsto para orientar o desenvolvimento. As páginas atuais são apenas a estrutura visual e a validação básica dos formulários; nenhuma autenticação está implementada.
 
 ### 9.1 Registo, confirmação e login
 
@@ -272,11 +262,11 @@ Um único `cron.php` será executado diariamente pelo cron da Hostinger para pro
 
 ### 9.6 Segurança
 
-Todas as consultas à base de dados devem usar PDO e *prepared statements*. Formulários que alteram dados devem validar um token CSRF. Os dados apresentados em HTML devem ser escapados com `htmlspecialchars()`. As tentativas de login e de pedidos de código devem ser limitadas por email e por IP e registadas numa tabela. As palavras-passe são guardadas com hash. As credenciais de base de dados e SMTP ficam num ficheiro de configuração fora do repositório; o repositório inclui apenas `config.example.php`, sem segredos reais.
+Estes requisitos serão aplicados quando a autenticação e a base de dados forem implementadas: consultas PDO com *prepared statements*, tokens CSRF, saída HTML escapada com `htmlspecialchars()`, limitação de tentativas e palavras-passe guardadas com hash. As páginas atuais não guardam dados nem alteram contas.
 
 ### 9.7 Envio de email
 
-O envio será feito por SMTP, preferencialmente com PHPMailer, através da conta de email do grupo na Hostinger. O código de envio ficará isolado numa função própria, por exemplo `enviarMail()`, chamada pelas funcionalidades de registo, recuperação, convites e notificações. Se for escolhida outra biblioteca ou a função `mail()`, essa escolha será indicada aqui. Não serão enviados SMS.
+O envio por email ainda não está implementado. A opção entre SMTP com PHPMailer e a função `mail()` será definida quando esta funcionalidade for desenvolvida. Não serão enviados SMS.
 
 ### 9.8 Publicação automática
 
@@ -286,7 +276,7 @@ Depois de um `git push` para `main`, o GitHub Actions executa o workflow de depl
 
 ## 10. Fluxo de pedidos e respostas HTTP
 
-O diagrama e os endereços abaixo são uma proposta de organização. Os nomes dos ficheiros/URLs podem mudar durante a implementação. Em geral, `GET` mostra páginas e formulários; `POST` envia uma operação que altera dados. Após um `POST` bem-sucedido, o servidor redireciona para uma página `GET` (padrão *Post/Redirect/Get*), evitando repetir a operação ao atualizar o browser.
+O diagrama e os endereços abaixo descrevem o fluxo pretendido, não funcionalidades já implementadas. Atualmente, os quatro ficheiros em `assets/html/` apresentam páginas e validam alguns campos; não guardam contas nem enviam emails. Quando o backend for desenvolvido, `GET` mostrará páginas e `POST` executará operações; após um `POST` bem-sucedido será usado o padrão *Post/Redirect/Get*.
 
 ```mermaid
 flowchart TD

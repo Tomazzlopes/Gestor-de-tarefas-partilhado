@@ -1,0 +1,104 @@
+/* Estilos comuns às páginas de autenticação. */
+:root {
+  color-scheme: dark;
+  --fundo: #090d14;
+  --cartao: #111827;
+  --campo-fundo: #1c2535;
+  --linha: #293548;
+  --azul: #8ccbff;
+  --azul-claro: #b5deff;
+  --texto: #f8fafc;
+  --secundario: #a4b2c7;
+  --erro: #ff9a9a;
+}
+* { box-sizing: border-box; }
+body {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  margin: 0;
+  padding: 32px 18px;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+main {
+  width: min(100%, 468px);
+  min-width: 0;
+  padding: 38px 40px 32px;
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  box-shadow: 0 16px 42px -12px #0005;
+  text-align: center;
+}
+
+.marca, .voltar, .botao, .campo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.marca { gap: 8px; font-size: 28px; font-weight: 720; line-height: 1; letter-spacing: -1.35px; }
+h1 { margin: 25px 0 28px; font-size: 29px; line-height: 1.22; letter-spacing: -.95px; font-weight: 680; }
+p { margin: 0; color: var(--secundario); }
+form { text-align: left; }
+form > * + * { margin-top: 18px; }
+.bloco { min-width: 0; }
+label { display: block; margin-bottom: 8px; color: #e8edf7; font-size: 14.5px; font-weight: 570; }
+input, button { font: inherit; }
+.campo {
+  height: 50px;
+  gap: 12px;
+  padding: 0 14px;
+  color: var(--secundario);
+  background: var(--campo-fundo);
+  border: 1px solid #314055;
+  border-radius: 10px;
+  transition: border-color .16s, box-shadow .16s;
+}
+.campo:focus-within { border-color: var(--azul); box-shadow: 0 0 0 3px #8ccbff18; }
+.campo input { width: 100%; min-width: 0; height: 100%; padding: 0; color: var(--texto); background: transparent; border: 0; outline: 0; }
+.campo input::placeholder { color: #92a2bb; opacity: 1; }
+button { padding: 0; background: none; border: 0; cursor: pointer; }
+a, .link { color: var(--azul); font-weight: 600; text-decoration: none; }
+a:hover, .link:hover { color: var(--azul-claro); text-decoration: underline; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--azul-claro); outline-offset: 3px; border-radius: 5px; }
+.botao {
+  width: 100%;
+  min-height: 50px;
+  gap: 10px;
+  margin-top: 26px;
+  padding: 10px;
+  color: #0a1a2e;
+  background: var(--azul);
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -.15px;
+  transition: background .16s;
+}
+.botao:hover { color: #0a1a2e; background: var(--azul-claro); text-decoration: none; }
+footer { margin-top: 27px; padding-top: 22px; color: var(--secundario); border-top: 1px solid var(--linha); font-size: 14.5px; }
+footer a { margin-left: 4px; }
+.voltar { width: fit-content; gap: 8px; margin: auto; }
+.explicacao { max-width: 344px; margin: auto; line-height: 1.6; }
+.explicacao + form { margin-top: 26px; }
+.aviso:not(:empty) { margin: 15px 0 0; color: var(--azul-claro); font-size: 14px; text-align: center; }
+.aviso.erro { color: var(--erro); }
+
+@media (max-width: 520px) {
+  body { padding: 18px 12px; }
+  main { padding: 28px 21px 24px; border-radius: 18px; }
+  input { font-size: 16px; }
+  h1 { font-size: 25px; }
+  form > * + * { margin-top: 15px; }
+}
+
+@media print {
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

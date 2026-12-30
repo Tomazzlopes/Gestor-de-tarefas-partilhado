@@ -1,0 +1,8 @@
+/* Ajustes específicos do formulário de criação de conta. */
+main.registo { width: min(100%, 504px); }
+.nomes { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.registo .botao { margin-top: 24px; }
+
+@media (max-width: 520px) {
+  .nomes { grid-template-columns: 1fr; gap: 15px; }
+}

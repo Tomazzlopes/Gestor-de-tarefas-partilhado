@@ -1,0 +1,3 @@
+/* Ajustes específicos da página de pedido de recuperação. */
+.recuperar .explicacao { max-width: 360px; }
+.recuperar .botao { margin-top: 26px; }
