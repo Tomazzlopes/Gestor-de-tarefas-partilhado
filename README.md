@@ -270,7 +270,7 @@ O envio por email ainda não está implementado. A opção entre SMTP com PHPMai
 
 ### 9.8 Publicação automática
 
-Depois de um `git push` para `main`, o GitHub Actions executa o workflow de deploy e publica os ficheiros no subdomínio da Hostinger por FTP. As credenciais FTP são guardadas nos GitHub Actions Secrets, não no código. Os scripts SQL não são executados automaticamente pelo deploy e devem ser importados na base de dados quando necessário.
+O workflow `.github/workflows/deploy.yml` publica por FTPS após um `git push` para `main`, ou pode ser iniciado manualmente em **Actions**. Configura estes GitHub Actions Secrets: `HOSTINGER_FTP_HOST`, `HOSTINGER_FTP_USER` e `HOSTINGER_FTP_PASSWORD`. Configura também a variável `HOSTINGER_FTP_TARGET_DIR` com a pasta de destino que aparece na conta FTP da Hostinger (por exemplo, `public_html/`, se esse for o destino correto da conta). O workflow não apaga ficheiros antigos no servidor e exclui pastas de configuração, documentação e scripts SQL.
 
 ---
 
