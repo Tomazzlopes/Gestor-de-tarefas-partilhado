@@ -145,8 +145,8 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 | Tecnologia | Finalidade |
 |------------|------------|
 | PHP puro | Páginas e validação básica dos formulários |
-| PDO | Ligação e valores de exemplo no mesmo ficheiro, `includes/db.php`; as páginas ainda não usam essa ligação |
-| MySQL/MariaDB | Esquema inicial definido em `sql/schema.sql`; a ligação precisa dos dados da base de dados |
+| PDO | `includes/db.php` prepara uma ligação MySQL através de variáveis de ambiente; as páginas ainda não usam essa ligação |
+| MySQL/MariaDB | Persistência prevista; ainda não existe esquema SQL e o painel de demonstração usa a sessão PHP |
 | PHPMailer ou `mail()` | Envio de email a decidir quando essa funcionalidade for desenvolvida |
 
 ### 6.3 Base de dados
@@ -165,38 +165,54 @@ Criar um sistema funcional e aprender os conceitos lá implementados
 | GitHub Actions | Publicação automática |
 | Hostinger | Alojamento da aplicação |
 | Cron | Execução de tarefas agendadas |
+| Figma | Preparação e aperfeiçoamento do protótipo visual |
+| Inteligência artificial | Apoio ao desenho da interface, aprendizagem de PHP e organização do projeto |
+
+### 6.5 Utilização da inteligência artificial
+
+Depois de terem surgido dificuldades com o trabalho anterior, foi criado manualmente um esboço inicial da interface para definir o aspeto e a organização pretendidos. A partir desse esboço, a apresentação visual foi sendo aperfeiçoada com apoio de ferramentas de inteligência artificial. Também foi utilizada a plataforma Figma e um plugin pago de desenvolvimento para obter a estrutura HTML e os estilos CSS do protótipo.
+
+Na parte da programação, a inteligência artificial foi utilizada por um dos colaboradores como ferramenta de apoio à aprendizagem: ajudou a explicar conceitos de PHP ainda desconhecidos e a pensar numa organização mais clara das pastas e dos ficheiros. As sugestões foram revistas e validadas pelo aluno Tomás Lopes, que desenvolveu a base atual do projeto. A ferramenta serviu como apoio e não substituiu a revisão e as decisões do aluno.
+
+A dashboard de demonstração foi criada para apresentar e testar os fluxos visuais antes da integração com a base de dados. A ligação à base de dados e as funcionalidades posteriores serão desenvolvidas numa etapa seguinte.
 ---
 
 ## 7. Estrutura do projeto
-Por agora, existem quatro páginas em PHP com estrutura HTML e validação básica. A ligação PDO e o esquema SQL estão preparados, mas ainda não estão ligados às páginas.
+O projeto inclui páginas de autenticação com validação básica e páginas PHP separadas para o dashboard, grupos de dono e grupos de membro. Os dados do painel ficam apenas na sessão atual; ainda não usa uma base de dados nem autenticação real. O código PHP está organizado por funcionalidade e inclui comentários para explicar o fluxo de cima para baixo.
 
 ```text
 .
 ├── .github/
 │   └── workflows/
 ├── assets/
-│   ├── css/
-│   │   ├── auth-base.css
-│   │   ├── confirmar.css
-│   │   ├── login.css
-│   │   ├── recuperar.css
-│   │   └── registo.css
-│   └── html/
-│       ├── confirmar.php
-│       ├── login.php
-│       ├── recuperar.php
-│       └── registo.php
+│   └── css/
+│       ├── auth-base.css
+│       ├── confirmar.css
+│       ├── dashboard.css
+│       ├── login.css
+│       ├── recuperar.css
+│       └── registo.css
 ├── auth/
-├── docs/
-│   └── img/
+│   ├── confirmar.php
+│   ├── login.php
+│   ├── logout.php
+│   ├── recuperar.php
+│   └── registo.php
 ├── groups/
+│   ├── dashboard.php
+│   ├── group-member.php
+│   └── group-owner.php
 ├── includes/
+│   ├── dashboard_demo.php
 │   └── db.php
 ├── notifications/
+│   └── .gitkeep
 ├── settings/
+│   └── .gitkeep
 ├── sql/
-│   └── schema.sql
+│   └── .gitkeep
 └── tasks/
+    └── .gitkeep
 ```
 
 ### Explicação das pastas
@@ -204,26 +220,24 @@ Por agora, existem quatro páginas em PHP com estrutura HTML e validação bási
 | Pasta | Finalidade |
 |-------|------------|
 | `.github/workflows/` | Guardar o workflow do GitHub Actions que publica a aplicação na Hostinger. |
-| `assets/css/` | Guardar os estilos comuns e um ficheiro CSS específico para cada página. |
-| `assets/html/` | Guardar as páginas PHP com o HTML e a validação básica de login, registo, recuperação e confirmação. |
-| `auth/` | Reservar para a lógica de autenticação que será desenvolvida mais tarde. |
-| `docs/img/` | Guardar capturas de ecrã incluídas na documentação do README. |
-| `groups/` | Organizar as páginas e operações de grupos, membros e convites. |
-| `includes/` | Guardar `db.php`, que contém os valores de ligação e devolve uma ligação PDO MySQL. |
-| `notifications/` | Organizar as funcionalidades e preferências de notificações. |
-| `settings/` | Organizar as páginas de definições e preferências da conta. |
-| `sql/` | Guardar `schema.sql`, que cria as tabelas iniciais da aplicação. |
-| `tasks/` | Organizar as páginas e operações de criação, edição, visualização e conclusão de tarefas. |
+| `assets/css/` | Guardar os estilos comuns e os estilos específicos das páginas. |
+| `auth/` | Guardar as páginas de login, registo, recuperação, confirmação e logout. |
+| `groups/` | Guardar o dashboard e páginas separadas para dono e membro. |
+| `includes/` | Guardar a ligação PDO preparada e os dados de demonstração partilhados. |
+| `notifications/` | Reservada para emails, preferências e resumo diário; ainda sem funcionalidade. |
+| `settings/` | Reservada para definições da conta; ainda sem funcionalidade. |
+| `sql/` | Reservada para o esquema SQL, ainda não criado. |
+| `tasks/` | Reservada para separar futuramente as páginas de tarefas; atualmente as ações de demonstração ficam nas páginas de grupo. |
 
-Os formulários ainda não guardam dados, iniciam sessão nem enviam emails. Para configurar o PDO, preenche os valores de exemplo no início de `includes/db.php`. Não coloques credenciais reais num ficheiro versionado ou publicado. Não é utilizado JavaScript.
+O painel em `groups/dashboard.php` lista os grupos. Cada grupo abre uma página PHP separada: `groups/group-owner.php` para donos e `groups/group-member.php` para membros. Os formulários alteram apenas dados temporários na sessão. O login/registo fazem validações básicas, mas não autenticam utilizadores nem guardam contas.
 
 ---
 
 ## 8. Base de dados
 
-O esquema inicial está em `sql/schema.sql`. Cria primeiro uma base de dados MySQL/MariaDB vazia e importa esse ficheiro. Depois preenche os valores de ligação no início de `includes/db.php`. Ainda não existe uma ligação testada e as páginas de autenticação não usam PDO.
+O esquema SQL ainda não foi criado e o painel de demonstração não liga a uma base de dados. Os nomes de tabelas e relações abaixo descrevem um modelo previsto para implementar os requisitos; não existem ainda no projeto.
 
-### 8.1 Tabelas essenciais do esquema inicial
+### 8.1 Modelo de dados previsto
 
 | Tabela | Dados principais | Finalidade |
 |---|---|---|
@@ -242,21 +256,21 @@ As tabelas de convites, tokens de email e limite de tentativas ficam para quando
 - Cada tarefa pertence a um grupo, tem um utilizador que a criou e pode ter um utilizador responsável.
 - Cada grupo tem exatamente um dono, guardado em `task_groups.owner_user_id`. Os membros adicionais ficam em `group_members`.
 
-### 8.3 Ordem de implementação
+### 8.3 Ordem de implementação prevista
 
-1. Criar uma base de dados vazia e importar `sql/schema.sql`.
-2. Preencher os dados da base de dados em `includes/db.php` e testar a ligação PDO.
+1. Criar `sql/schema.sql` com as tabelas necessárias e importá-lo para uma base de dados vazia.
+2. Definir no servidor `NEXO_DB_HOST`, `NEXO_DB_NAME`, `NEXO_DB_USER` e `NEXO_DB_PASSWORD`; `includes/db.php` lê estas variáveis e não guarda credenciais no código.
 3. Fazer o registo guardar a palavra-passe com `password_hash()`; assim existe uma conta para testar.
 4. Ligar o login: procurar pelo email com uma consulta preparada e verificar o hash com `password_verify()`.
 5. Criar grupos com `owner_user_id`, adicionar membros e criar tarefas. Em cada pedido, o PHP confirma que a pessoa pertence ao grupo antes de permitir consultar ou alterar os seus dados.
 
-O esquema SQL já foi criado, mas ainda não foi executado numa base de dados real. `includes/db.php` contém apenas valores de exemplo; não publiques credenciais reais no repositório.
+O esquema SQL ainda não existe e as páginas da demonstração não chamam `includes/db.php`. A ligação PDO só será testada quando existir uma base de dados configurada. Não publiques credenciais reais no repositório.
 
 ---
 
 ## 9. Aspetos técnicos
 
-Esta secção descreve o fluxo previsto para orientar o desenvolvimento. As páginas atuais são apenas a estrutura visual e a validação básica dos formulários; nenhuma autenticação está implementada.
+Esta secção descreve o fluxo previsto para orientar o desenvolvimento. O painel atual é uma demonstração de PHP com dados temporários na sessão; nenhuma autenticação nem integração de email ou base de dados está implementada.
 
 ### 9.1 Registo, confirmação e login
 
@@ -297,11 +311,11 @@ Um único `cron.php` será executado diariamente pelo cron da Hostinger para pro
 
 ### 9.6 Segurança
 
-Estes requisitos serão aplicados quando a autenticação e a base de dados forem implementadas: consultas PDO com *prepared statements*, tokens CSRF, saída HTML escapada com `htmlspecialchars()`, limitação de tentativas e palavras-passe guardadas com hash. As páginas atuais não guardam dados nem alteram contas.
+Os requisitos de segurança do backend real incluem consultas PDO com *prepared statements*, tokens CSRF, saída HTML escapada com `htmlspecialchars()`, limitação de tentativas e palavras-passe guardadas com hash. O painel atual usa token CSRF nos formulários, escapa os valores apresentados e guarda apenas dados temporários na sessão; não autentica utilizadores nem altera contas.
 
 ### 9.7 Envio de email
 
-O envio por email ainda não está implementado. A opção entre SMTP com PHPMailer e a função `mail()` será definida quando esta funcionalidade for desenvolvida. Não serão enviados SMS.
+O envio por email ainda não está implementado. A opção entre SMTP com PHPMailer e a função `mail()` será definida quando esta funcionalidade for desenvolvida. As credenciais do serviço escolhido devem ser configuradas apenas no servidor, nunca guardadas nos ficheiros PHP ou no Git. Não serão enviados SMS.
 
 ### 9.8 Publicação automática
 
@@ -309,9 +323,22 @@ O workflow `.github/workflows/deploy.yml` publica por FTPS após um `git push` p
 
 ---
 
-## 10. Fluxo de pedidos e respostas HTTP
+## 10. Páginas atuais e fluxo planeado
 
-O diagrama e os endereços abaixo descrevem o fluxo pretendido, não funcionalidades já implementadas. Atualmente, os quatro ficheiros em `assets/html/` apresentam páginas e validam alguns campos; não guardam contas nem enviam emails. Quando o backend for desenvolvido, `GET` mostrará páginas e `POST` executará operações; após um `POST` bem-sucedido será usado o padrão *Post/Redirect/Get*.
+As páginas atuais e os seus limites são:
+
+| Endereço | O que faz atualmente |
+|---|---|
+| `GET/POST /auth/login.php` | Mostra o formulário e valida campos básicos; não inicia sessão de utilizador. |
+| `GET/POST /auth/registo.php` | Valida os campos; não cria uma conta nem envia email. |
+| `GET /auth/confirmar.php` | Mostra uma página informativa; não valida tokens. |
+| `GET/POST /auth/recuperar.php` | Valida o formato do email; não envia link. |
+| `GET /auth/logout.php` | Termina a sessão temporária da demonstração e volta ao login. |
+| `GET/POST /groups/dashboard.php` | Mostra grupos de demonstração e permite criar um grupo na sessão atual. |
+| `GET/POST /groups/group-owner.php` | Demonstra ações de dono em dados temporários da sessão. |
+| `GET/POST /groups/group-member.php` | Demonstra ações de membro em dados temporários da sessão. |
+
+O diagrama e as secções seguintes descrevem o fluxo pretendido para o backend, não funcionalidades já implementadas. Convites, persistência PDO, emails, preferências e cron continuam por desenvolver.
 
 ```mermaid
 flowchart TD
@@ -338,15 +365,15 @@ flowchart TD
 |---|---|---|
 | `GET /auth/registo.php` | — | Mostra o formulário (`200 OK`). |
 | `POST /auth/registo.php` | Nome, email, palavra-passe e token CSRF | Valida dados, guarda o hash da palavra-passe e cria a conta por confirmar. Envia um link de confirmação. Redireciona (`303`) para uma página de aviso ou devolve o formulário com erros. |
-| `GET /auth/confirmar-email.php?token=...` | Token de confirmação | Valida prazo e uso do token, confirma a conta e invalida o token. Mostra o resultado; token expirado/inválido é recusado. |
+| `GET /auth/confirmar.php?token=...` | Token de confirmação | Futuramente, valida prazo e uso do token, confirma a conta e invalida o token. |
 
 ### 10.2 Login, logout e recuperação de palavra-passe
 
 | Pedido | Dados enviados | Processamento e resposta |
 |---|---|---|
 | `GET /auth/login.php` | — | Mostra o formulário de login (`200 OK`). |
-| `POST /auth/login.php` | Email, palavra-passe e token CSRF | Valida os campos e procura a conta por email com PDO preparado. Usa `password_verify()` para comparar a palavra-passe recebida com o hash guardado. Se a conta existir, a palavra-passe corresponder e o email estiver confirmado, regenera o ID da sessão e redireciona (`303`) para o painel; caso contrário, mostra uma mensagem genérica. |
-| `POST /auth/logout.php` | Token CSRF | Destrói a sessão e redireciona (`303`) para o login ou página inicial. |
+| `POST /auth/login.php` | Email, palavra-passe e token CSRF | Fluxo futuro: consulta PDO preparada, `password_verify()` e criação de sessão autenticada. |
+| `GET /auth/logout.php` | — | Atualmente destrói apenas a sessão temporária da demonstração; o logout real deve validar CSRF e terminar a sessão autenticada. |
 | `POST /auth/recuperar.php` | Email e token CSRF | Solicita a recuperação e envia o link quando a conta existe. A resposta não deve revelar se um email está registado. |
 | `POST /auth/nova-palavra-passe.php` | Token, nova palavra-passe e token CSRF | Valida token de uso único com validade máxima de 30 minutos, guarda o novo hash e invalida o token. |
 

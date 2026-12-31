@@ -45,8 +45,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'">
   <title>Criar conta · Nexo</title>
-  <link rel="stylesheet" href="../css/auth-base.css">
-  <link rel="stylesheet" href="../css/registo.css">
+  <link rel="stylesheet" href="../assets/css/auth-base.css">
+  <link rel="stylesheet" href="../assets/css/registo.css">
 </head>
 <body>
   <main class="registo">
